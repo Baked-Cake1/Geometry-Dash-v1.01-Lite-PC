@@ -423,3 +423,43 @@ Direct parser evidence establishes the identity of the key used by the base trig
 The base `GameObject::triggerObject` (`0x14747c`) first requires gate byte `+0x270`, then dispatches on the stored object key at `+0x314` for values 22–43. Its cases for 29/30 issue background/ground tint calls; 32/33 issue ghost-effect calls. Those are conditional base-method bodies, not evidence that Type 0 editor records reach the method. In `customSetup`, IDs 29/30/32/33 take in-range switch paths that do not set the spawn-eligibility byte `+0x2c4` or base gate `+0x270`; the setup queue's `getShouldSpawn` test therefore excludes those standard records from the recovered pending-spawn path. Other entry paths or runtime activation of Type 0 records are not established.
 
 `RingObject::triggerActivated` (`0x167154`) writes the separate activation marker byte `+0x319` and invokes its power-off virtual method; it contains no serialized-ID dispatch. The ring-jump caller's marker write does not set the base `+0x270` gate and cannot establish Type 0 activation. Bottom line: the direct ID/key comparisons and dispatch guards are now recorded, while EndPortal serialized ID and Type 0 activation behavior for 29/30/32/33 remain open. No parentage, coordinate/rate equivalence, completion behavior, tests, or scene wiring was added.
+
+## Sequential five-method EndPortal-ID / Type 0 activation cap (2026-12-05)
+
+This bounded pass followed the requested order. It does not revisit gameplay PlayerObject parentage (`UNRESOLVED_STATIC`) or the resolved `[sp+0x13c]` CCRect-height provenance.
+
+### Method 1 — no-argument EndPortal creation and setup callees
+
+`PlayLayer::createObjectsFromSetup` is the only direct caller of `EndPortalObject::create()` (`0x167d84`) found by scanning direct ARM `bl` targets in exported function symbols. The factory allocates/initializes the subclass and calls its virtual init before autorelease; setup stores the returned portal and continues its generated placement/queue path. `EndPortalObject::init()` first calls `GameObject::init` with the directly resolved frame string `edit_eLevelEndBtn_001.png`, then uses the resource `endEffectPortal.plist`; `EndPortalObject::triggerObject()` references the text `Play end level effect!`. The init body sets native type `7` at `+0x2bc` and clears base trigger gate `+0x270`. No direct serialized `setObjectKey` (`+0x314`) assignment, numeric serialized-ID comparison, or tag assignment was resolved in the factory/init sequence. The resource/frame names and native type are not a serialized object ID. The no-argument generated object path therefore still does not identify an EndPortal serialized ID.
+
+### Method 2 — ten extracted level streams and high-X records
+
+Parsed each positioned record's key 1 (ID) and key 2 (X) in all ten extracted streams. Counts for IDs `29/30/32/33` are:
+
+| Level | 29 | 30 | 32 | 33 | Max serialized X; IDs present at that X |
+|---|---:|---:|---:|---:|---|
+| Stereo Madness | 6 | 6 | 0 | 0 | 26384; 16 |
+| Back On Track | 5 | 5 | 0 | 0 | 25005; 8 |
+| Polargeist | 8 | 8 | 1 | 1 | 27645; 6, 7, 8, 9 |
+| Dry Out | 23 | 15 | 0 | 0 | 24907; 3, 8 |
+| Base After Base | 6 | 6 | 1 | 1 | 25665; 1, 8, 41 |
+| Cant Let Go | 5 | 3 | 0 | 0 | 24707; 3 |
+| Jumper | 25 | 9 | 0 | 1 | 26527; 17 |
+| Time Machine | 12 | 12 | 1 | 1 | 29475; 2, 3, 9, 17 |
+| Cycles | 3 | 3 | 0 | 0 | 19065; 1 |
+| xStep | 5 | 4 | 0 | 0 | 6015; 4, 6, 7 |
+| **Total** | **98** | **71** | **3** | **4** | — |
+
+No positioned key-1 ID 34 record occurs in any of the ten streams. At the maximum-X positions, the observed IDs are ordinary positioned records listed above, not 29/30/32/33 or 34. This describes only the extracted data; absence of ID 34 does not identify a different serialized EndPortal ID or establish a level-completion trigger. The binary's key-to-frame table maps 29/30/32/33 to `edit_eTintBG`, `edit_eTintG`, `edit_eGhostE`, and `edit_eGhostD`; those names and the stream observations do not establish activation.
+
+### Method 3 — GameObject / PlayLayer / RingObject vtable and override sweep
+
+Disassembled 209 exported methods matching `GameObject::`, `PlayLayer::`, or `RingObject::`. The relevant resolved field/call paths remain the same: `GameObject::customSetup` and base `triggerObject` dispatch on serialized `objectKey` at `+0x314`; `PlayLayer::createObjectsFromSetup` has a separate `getObjectKey()` comparison with `31`; the only Type 0-related base trigger cases found are conditional cases 29/30/32/33 behind `+0x270`. No additional literal `cmp` to 29, 30, 32, or 33 was found in the selected class methods. `RingObject::triggerActivated` is the override that writes activation marker `+0x319` and calls its power-off method; no ID comparison or base-gate write appears there. The generated EndPortal's separate `triggerObject` override remains its completion action path, not the base key switch. This sweep found no further method that links EndPortal to a serialized key or demonstrates a Type 0 activation route.
+
+### Method 4 — constants, strings, and switch tables
+
+The `keyToFrame` table maps serialized IDs 29/30/32/33 to editor-frame names above and ID 34 to `edit_eLevelEnd`; EndPortal init separately references `edit_eLevelEndBtn_001.png`. The `customSetup` switch uses the stored object key and its shared `edit_e` name test; the base `triggerObject` jump table is gated by `+0x270` and covers object keys 22–43. `endEffectPortal.plist` and `Play end level effect!` are linked to the EndPortal init/trigger code, but they are resource/UI strings, not numeric ID mappings. A bounded literal/string/table scan found no additional EndPortal serialized-ID constant or Type 0 activation branch beyond those method bodies and switch cases.
+
+### Method 5 — harness availability and static cap
+
+The checkout contains `tests/test_core.cpp`, which tests the desktop/core parsing and known frame/type mapping; `src/sim/main.cpp` parses level records. Neither exercises the Android `libgame.so` runtime, EndPortal trigger, or Type 0 activation. The bundled native library exposes `.dynsym` for disassembly but has no `.symtab` or debug sections in the inspected section table; no runtime scene capture, emulator harness, or native activation fixture was found in the repository. Therefore, for this pass, EndPortal serialized ID and Type 0 activation for IDs 29/30/32/33 are explicitly **`UNRESOLVED_STATIC`**. Static probing stops here absent new runtime/source evidence. Parentage remains `UNRESOLVED_STATIC`, coordinate/rate equivalence remains unproven, and no completion implementation, test, or scene wiring was added.
