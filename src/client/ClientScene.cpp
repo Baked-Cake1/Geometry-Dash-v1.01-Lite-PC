@@ -148,6 +148,14 @@ CCRect nodeBounds(CCNode* node) {
 
 }  // namespace
 
+ClientSceneLayer::~ClientSceneLayer() {
+    // The Win32 window procedure can outlive a scene layer during teardown.
+    // Keep its process-global callback target from becoming a dangling pointer.
+    if (g_activeLayer == this) {
+        g_activeLayer = nullptr;
+    }
+}
+
 ClientSceneLayer* ClientSceneLayer::create() {
     ClientSceneLayer* layer = new ClientSceneLayer();
     if (layer != nullptr && layer->init()) {

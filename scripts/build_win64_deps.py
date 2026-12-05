@@ -94,7 +94,14 @@ def safe_extract(archive: Path, destination: Path) -> Path:
 
 def version_text(executable: str, *args: str) -> str:
     result = subprocess.run([executable, *args], capture_output=True, text=True, check=False, timeout=15)
-    return (result.stdout or result.stderr).splitlines()[0].strip() if result.returncode == 0 else "unknown"
+    output = (result.stdout or "") + (result.stderr or "")
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    # MSVC's `cl --version` prints its compiler banner but returns nonzero for
+    # the unsupported GNU-style flag. Preserve that banner in provenance.
+    for line in lines:
+        if "Microsoft" in line and "Compiler Version" in line:
+            return line
+    return lines[0] if result.returncode == 0 and lines else "unknown"
 
 
 def run(command: list[str], *, env: dict[str, str] | None = None) -> None:

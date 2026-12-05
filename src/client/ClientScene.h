@@ -21,6 +21,7 @@ namespace gd::client {
 class ClientSceneLayer final : public cocos2d::CCLayer {
 public:
     static ClientSceneLayer* create();
+    ~ClientSceneLayer() override;
     bool init() override;
     void update(float delta_seconds) override;
     bool ccTouchBegan(cocos2d::CCTouch* touch, cocos2d::CCEvent* event) override;
