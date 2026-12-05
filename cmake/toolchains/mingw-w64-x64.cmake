@@ -1,0 +1,10 @@
+# Usage: cmake -S . -B build/win-mingw -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/mingw-w64-x64.cmake
+# Requires x86_64-w64-mingw32-g++ and its Windows SDK/runtime libraries on PATH.
+set(CMAKE_SYSTEM_NAME Windows)
+set(CMAKE_SYSTEM_VERSION 10.0)
+set(CMAKE_SYSTEM_PROCESSOR AMD64)
+set(CMAKE_CXX_COMPILER x86_64-w64-mingw32-g++ CACHE FILEPATH "MinGW-w64 C++ compiler")
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
