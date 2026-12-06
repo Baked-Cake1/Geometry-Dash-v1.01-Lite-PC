@@ -68,7 +68,10 @@ void loadAvailableAtlases() {
     // simply skipped; the scene has colored-node fallbacks for its demo objects.
     constexpr const char* atlasVariants[][4] = {
         {"GJ_GameSheet.plist", "GJ_GameSheet.png", "GJ_GameSheet-hd.plist", "GJ_GameSheet-hd.png"},
-        {"GJ_LaunchSheet.plist", "GJ_LaunchSheet.png", "GJ_LaunchSheet-hd.plist", "GJ_LaunchSheet-hd.png"}};
+        {"GJ_LaunchSheet.plist", "GJ_LaunchSheet.png", "GJ_LaunchSheet-hd.plist", "GJ_LaunchSheet-hd.png"},
+        {"GJ_popup.plist", "GJ_popup.png", "GJ_popup-hd.plist", "GJ_popup-hd.png"},
+        {"CCControlColourPickerSpriteSheet.plist", "CCControlColourPickerSpriteSheet.png",
+         "CCControlColourPickerSpriteSheet-hd.plist", "CCControlColourPickerSpriteSheet-hd.png"}};
     CCSpriteFrameCache* cache = CCSpriteFrameCache::sharedSpriteFrameCache();
     for (const auto& variants : atlasVariants) {
         const char* selectedPlist = nullptr;
@@ -435,6 +438,8 @@ void ClientSceneLayer::setJumpPressed(bool pressed) {
     if (pressedEdge && m_playerState.alive && m_physics != nullptr) {
         if (m_physics->jump(m_playerState)) {
             setStatus("Jump started (provisional desktop physics)");
+            // The file is packaged; its semantic mapping to jump input is a desktop
+            // placeholder, not a verified v1.01 sound-event association.
             playOptionalEffect("playSound_01.ogg");
         } else {
             setStatus("Jump input received; player is airborne");
@@ -466,6 +471,8 @@ void ClientSceneLayer::update(float deltaSeconds) {
     }
     if (m_playerVisual != nullptr) {
         m_playerVisual->setPosition(ccp(145.0f, m_playerState.y));
+        // Temporary desktop-only tilt visualization; this coefficient is not a
+        // recovered Cube animation/rotation rate and must not be tuned as native.
         m_playerVisual->setRotation(m_playerState.grounded ? 0.0f : m_playerState.velocity_y * -0.035f);
         const CCRect player = nodeBounds(m_playerVisual);
         for (const auto& obstacle : m_obstacles) {
@@ -483,6 +490,8 @@ void ClientSceneLayer::update(float deltaSeconds) {
                 m_physics->kill(m_playerState);
                 gd::core::markAttemptDead(m_runProgress);
                 setStatus("Provisional AABB death; press R to retry");
+                // Packaged effect lookup is safe; the death-event association
+                // remains a desktop placeholder pending a binary call-site trace.
                 playOptionalEffect("explode_11.ogg");
                 break;
             }

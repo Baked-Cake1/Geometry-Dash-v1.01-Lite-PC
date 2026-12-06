@@ -89,6 +89,20 @@ This is the working plan for a local-preservation port of the 2013 Android relea
 - [x] Document host/Windows build commands, analysis provenance, backend status, and key limitations in `analysis/README.md`.
 - [ ] Verify a playable offline level loop on Windows and record known fidelity gaps.
 
+### User-requested Milestone 4 kickoff — rendering, animation, and audio
+
+This request's “Milestone 4” means the rendering/animation/audio phase. The existing repository roadmap numbers `4. Android/JNI and mobile-service isolation` and already has Cocos/client presentation tasks under sections 3, 6, and 7; this kickoff is recorded separately to avoid renumbering or undoing those prior milestones.
+
+- [x] Publish exact v1.01 asset and APK extraction paths in `docs/MILESTONE_4_ASSETS.md`; keep extracted media under ignored `build/extracted_assets/` and explain the `GD101_ASSET_ROOT` / `GD101_WIN64_ASSET_DIR` roots.
+- [x] Add host-testable asset inventory for SD/HD atlases, UI/background/font assets, `kA1` track files, and packaged OGG files. Missing assets remain ordinary states and do not fail Linux configure/build/CTest; Cocos remains the actual atlas decoder.
+- [x] Add generic data-driven animation timeline and regression coverage. It accepts explicit frame names/durations but defines no Cube/Ship clips or rates without evidence.
+- [x] Expand optional Cocos atlas loading to complete popup/color-picker pairs and add explanatory provisional labels to the current jump/death SFX associations.
+- [x] Add APK inventory test for mapped frames, HD pairs, packaged audio/font/background resources, the absent `kA1` 1–9 songs, and the `edit_eSD`/`edit_eSU` spelling discrepancy.
+- [ ] Decode and submit original frame sprites in a playable renderer; verify actual player icon selection, Cube/Ship frame order/timing, transforms, and color animation.
+- [ ] Trace and verify each audio event-to-file association, then run Windows audio/device smoke tests. Current event SFX bindings are host placeholders.
+
+Scope remains standard non-flipped Cube/Ship, standard v1.01 object/color/audio assets and verified frame IDs. Gravity flip, jump pad/orb, and Ball/Roll routes are extraction-only inventory.
+
 ## Initial reconnaissance (2026-12-05)
 
 - Source archive: `com.robtopx.geometryjumplite_1.01-2_minAPI8(armeabi)(nodpi)_apkmirror.com.apk` (9,646,922 bytes; 148 archive entries; 13,410,342 uncompressed bytes).
@@ -307,3 +321,5 @@ Validation passed: packaged CMake 4.5.1 configured and built the default host ta
 Added [`docs/WIN64_BUILD_GUIDE.md`](docs/WIN64_BUILD_GUIDE.md), with the eight exact archive names/paths/URLs/SHA-256 pins, VS 2026 x64 preparation and build commands, and host-simulator plus interactive level 1–10 smoke-test steps. This is an actionable procedure, not evidence that a Windows package/client build has run. The current environment lacks Windows compilers and the pinned archive set; do not claim Windows success until the guide is completed on the target host. Human license/notice review remains pending before distribution. No mechanics, coordinate/rate, completion, or unresolved-static conclusions changed.
 
 **Exact next step:** execute the guide on Windows 10 x64 with VS Community 2026 November Update, CMake supporting the `Visual Studio 18 2026` generator, Python 3, GNU Make, Perl, and the eight downloaded archives; record actual package/compiler diagnostics and smoke-test results.
+
+Milestone 4 kickoff validation (2026-12-05): installed CMake wrapper configured/built the Linux core and CTest passed 3/3 (core regression, asset-inventory/timeline unit tests, and APK frame/audio inventory). No APK media was added to Git. Local runtime inspection against the extracted APK found all four atlas pairs and the mapped frame inventory; Windows/Cocos rendering and device playback were not compiled or run on Linux.

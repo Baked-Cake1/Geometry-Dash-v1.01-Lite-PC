@@ -1,2 +1,4 @@
 # Generated APK asset extraction and local build outputs
 /build/
+/assets/local/
+__pycache__/

@@ -16,8 +16,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(gd101_core STATIC
+    src/core/animation_timeline.cpp
     src/core/checkpoint_routes.cpp
     src/core/level_catalog.cpp
+    src/core/local_assets.cpp
     src/core/level_data.cpp
     src/core/player_physics.cpp
     src/core/run_progress.cpp
@@ -52,6 +54,21 @@ if(GD101_BUILD_TESTS)
     add_executable(gd101_core_tests tests/test_core.cpp)
     target_link_libraries(gd101_core_tests PRIVATE gd101_core)
     add_test(NAME gd101_core_tests COMMAND gd101_core_tests)
+
+    add_executable(gd101_presentation_asset_tests tests/test_presentation_assets.cpp)
+    target_link_libraries(gd101_presentation_asset_tests PRIVATE gd101_core)
+    add_test(NAME gd101_presentation_asset_tests COMMAND gd101_presentation_asset_tests)
+
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    set(GD101_SOURCE_APK
+        "${CMAKE_CURRENT_SOURCE_DIR}/com.robtopx.geometryjumplite_1.01-2_minAPI8(armeabi)(nodpi)_apkmirror.com.apk")
+    if(Python3_Interpreter_FOUND AND EXISTS "${GD101_SOURCE_APK}")
+        add_test(NAME gd101_apk_visual_audio_inventory
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_asset_inventory.py
+                    ${CMAKE_CURRENT_SOURCE_DIR})
+    elseif(NOT EXISTS "${GD101_SOURCE_APK}")
+        message(STATUS "Source APK absent; skipping APK-only frame/audio inventory test")
+    endif()
 endif()
 
 # The Cocos targets are isolated behind the Windows x64 option. Host core/CTest
