@@ -72,8 +72,8 @@ All 37 IDs observed in these streams have a `keyToFrame` mapping. The table cros
 | 5 | 2,956 | `square_05` | 7 | `collidedWithObject` |
 | 6 | 374 | `square_06` | 7 | `collidedWithObject` |
 | 7 | 1,840 | `square_07` | 7 | `collidedWithObject` |
-| 8 | 2,210 | `spike_01` | 2 | `collidedWithObject` |
-| 9 | 3,881 | `pit_01` | 2 | `collidedWithObject` |
+| 8 | 2,210 | `spike_01` | 2 | special candidate list; regular-rect overlap → `destroyPlayer` |
+| 9 | 3,881 | `pit_01` | 2 | special candidate list; regular-rect overlap → `destroyPlayer` |
 | 10 | 17 | `portal_01_front` | 4 | `flipGravity(false)` |
 | 11 | 18 | `portal_02_front` | 3 | `flipGravity(true)` |
 | 12 | 10 | `portal_03_front` | 6 | exit fly/roll modes |
@@ -96,7 +96,7 @@ All 37 IDs observed in these streams have a `keyToFrame` mapping. The table cros
 | 33 | 4 | `edit_eGhostD` | 0 | `getShouldSpawn` remains false on the recovered setup path, so it is not inserted into the pending queue; base trigger calls `toggleGhostEffect(0)` only if entered with gate set |
 | 35 | 73 | `bump_01` | 9 | `propellPlayer` |
 | 36 | 105 | `ring_01` | 10 | `ringJump` |
-| 39 | 684 | `spike_02` | 2 | `collidedWithObject` |
+| 39 | 684 | `spike_02` | 2 | special candidate list; regular-rect overlap → `destroyPlayer` |
 | 40 | 749 | `plank_01` | 7 | `collidedWithObject` |
 | 41 | 487 | `chain_01` | 7 | `collidedWithObject` |
 | 45 | 3 | `portal_05_front` | 11 | layer flip on |
