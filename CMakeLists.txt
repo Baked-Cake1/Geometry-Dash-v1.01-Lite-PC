@@ -22,7 +22,10 @@ add_library(gd101_core STATIC
     src/core/local_assets.cpp
     src/core/level_data.cpp
     src/core/player_physics.cpp
+    src/core/standard_cube_physics.cpp
+    src/core/standard_ship_physics.cpp
     src/core/run_progress.cpp
+    src/core/section_scan.cpp
     src/platform/mobile_stubs.cpp
 )
 target_include_directories(gd101_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
@@ -58,6 +61,13 @@ if(GD101_BUILD_TESTS)
     add_executable(gd101_presentation_asset_tests tests/test_presentation_assets.cpp)
     target_link_libraries(gd101_presentation_asset_tests PRIVATE gd101_core)
     add_test(NAME gd101_presentation_asset_tests COMMAND gd101_presentation_asset_tests)
+
+    add_executable(gd101_asset_path_tests
+        tests/test_asset_paths.cpp
+        src/client/AssetPaths.cpp
+    )
+    target_include_directories(gd101_asset_path_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/client")
+    add_test(NAME gd101_asset_path_tests COMMAND gd101_asset_path_tests)
 
     find_package(Python3 COMPONENTS Interpreter QUIET)
     set(GD101_SOURCE_APK
